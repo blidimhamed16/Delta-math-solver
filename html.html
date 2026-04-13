@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="theme-linear dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حل المعادلات من الدرجة الثانية</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Fira+Code:wght@500&display=swap');
+
+      body {
+        margin: 0;
+        /* Professional Dark Grid Background */
+        background-color: #0f172a;
+        background-image: 
+            linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 30px 30px;
+        background-position: center center;
+        color: white;
+        font-family: 'Tajawal', sans-serif;
+        min-height: 100vh;
+      }
+
+      .container { 
+        padding: 40px 20px; 
+        max-width: 1200px; 
+        margin: auto; 
+        display: flex;
+        flex-direction: column;
+        align-items: center; /* Center everything */
+      }
+
+      .header-title {
+        font-size: 2.5rem; 
+        font-weight: 700; 
+        margin-bottom: 5px;
+        text-align: center;
+      }
+
+      .subtitle {
+        color: #94a3b8; 
+        margin-bottom: 40px; 
+        font-size: 1.1rem;
+        text-align: center;
+      }
+
+      /* Calculator Card */
+      .math-card {
+        background: #1e293b;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 30px;
+        width: 100%;
+        max-width: 500px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      }
+
+      .card-title {
+        margin: 0; 
+        font-size: 1.3rem;
+        text-align: center;
+      }
+
+      .equation-text {
+        color: #94a3b8; 
+        font-size: 1rem; 
+        margin-top: 10px;
+        text-align: center;
+        font-family: 'Fira Code', monospace;
+        direction: ltr;
+      }
+
+      .input-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin: 25px 0;
+        font-family: 'Fira Code', monospace;
+        direction: ltr; /* Keep math inputs Left-to-Right */
+      }
+
+      input {
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        color: #3b82f6;
+        padding: 12px;
+        width: 70px;
+        text-align: center;
+        font-size: 1.1rem;
+        font-weight: bold;
+        outline: none;
+        transition: all 0.2s ease;
+      }
+
+      input:focus { 
+        border-color: #3b82f6; 
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+      }
+
+      .btn-solve {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-family: 'Tajawal', sans-serif;
+        font-size: 1.1rem;
+        width: 100%;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+      }
+
+      .btn-solve:hover { background: #2563eb; }
+      .btn-solve:active { transform: scale(0.98); }
+
+      /* Table Styles */
+      .result-area {
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        display: none;
+      }
+
+      .result-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 15px auto;
+        text-align: center;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .result-table th, .result-table td {
+        padding: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .result-table th {
+        background: rgba(59, 130, 246, 0.15);
+        color: #60a5fa;
+        font-weight: bold;
+        font-size: 1rem;
+      }
+
+      .result-table td {
+        font-family: 'Fira Code', monospace;
+        font-size: 1.2rem;
+        direction: ltr; /* Keep math LTR */
+      }
+
+      .delta-val { color: #3b82f6; font-weight: bold; }
+      .root-val { color: #10b981; font-weight: bold; }
+      .conclusion { text-align: center; font-size: 0.95rem; margin-top: 15px; line-height: 1.5; }
+      
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="header-title">أداة <span style="color: #3b82f6;">دلتا</span></h1>
+        <p class="subtitle">أداة احترافية لحل المعادلات الرياضية</p>
+
+        <div class="math-card">
+            <h3 class="card-title">حل المعادلات من الدرجة الثانية</h3>
+            <p class="equation-text">ax² + bx + c = 0</p>
+            
+            <div class="input-row">
+                <input type="number" id="a" placeholder="a">
+                <span>x² +</span>
+                <input type="number" id="b" placeholder="b">
+                <span>x +</span>
+                <input type="number" id="c" placeholder="c">
+                <span>= 0</span>
+            </div>
+
+            <button class="btn-solve" onclick="runSolver()">احسب Δ و x</button>
+
+            <div id="results" class="result-area">
+                <div id="table-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function runSolver() {
+            const a = parseFloat(document.getElementById('a').value);
+            const b = parseFloat(document.getElementById('b').value);
+            const c = parseFloat(document.getElementById('c').value);
+            const resDiv = document.getElementById('results');
+            const tableContainer = document.getElementById('table-container');
+            
+            if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                alert("يرجى إدخال جميع القيم (a, b, c).");
+                return;
+            }
+
+            if (a === 0) {
+                alert("قيمة 'a' لا يمكن أن تكون صفراً في المعادلة التربيعية.");
+                return;
+            }
+
+            // Calculate Delta
+            const delta = (b * b) - (4 * a * c);
+            
+            // Build the table HTML dynamically
+            let html = `
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>القيمة</th>
+                            <th>النتيجة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Δ</td>
+                            <td class="delta-val">${delta}</td>
+                        </tr>
+            `;
+
+            // Calculate x and finish the table
+            if (delta > 0) {
+                const x1 = ((-b + Math.sqrt(delta)) / (2 * a)).toFixed(4);
+                const x2 = ((-b - Math.sqrt(delta)) / (2 * a)).toFixed(4);
+                html += `
+                        <tr>
+                            <td>x₁</td>
+                            <td class="root-val">${x1}</td>
+                        </tr>
+                        <tr>
+                            <td>x₂</td>
+                            <td class="root-val">${x2}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="conclusion" style="color: #cbd5e1;">بما أن <strong>Δ > 0</strong>، يوجد حلان حقيقيان مختلفان.</div>
+                `;
+            } else if (delta === 0) {
+                const x = (-b / (2 * a)).toFixed(4);
+                html += `
+                        <tr>
+                            <td>x</td>
+                            <td class="root-val">${x}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="conclusion" style="color: #cbd5e1;">بما أن <strong>Δ = 0</strong>، يوجد حل حقيقي مضاعف.</div>
+                `;
+            } else {
+                html += `
+                    </tbody>
+                </table>
+                <div class="conclusion" style="color: #ef4444;">بما أن <strong>Δ < 0</strong>، لا توجد حلول في الأعداد الحقيقية (الجذور عقدية).</div>
+                `;
+            }
+
+            // Display the table
+            tableContainer.innerHTML = html;
+            resDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
